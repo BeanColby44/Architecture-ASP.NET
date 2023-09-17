@@ -1,14 +1,26 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Blog.ApplicationCore.Domain.PostAggregate;
 
-public sealed class Post : IAggregateRoot
+public class Post : IAggregateRoot
 {
     private readonly List<Tag> _tags = new();
 
-    private Post() { }
+    public Post(string title, string content, string[] tags)
+    {
+        Id = Guid.NewGuid();
+        Title = title;
+        Content = content;
+        CreatedAt = DateTime.UtcNow;
+
+        AddTags(tags);
+    }
+
+    public Post()
+    {
+    }
 
     public Guid Id { get; private set; }
     public string Title { get; private set; }
@@ -29,27 +41,12 @@ public sealed class Post : IAggregateRoot
         AddTags(tags);
     }
 
-    public static Post Create(string title, string content, string[] tags)
-    {
-        var post = new Post
-        {
-            Id = Guid.NewGuid(),
-            Title = title,
-            Content = content,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        post.AddTags(tags);
-
-        return post;
-    }
-
     private void AddTags(string[] tags)
     {
         var newTags = tags
             .Distinct()
             .OrderBy(tag => tag)
-            .Select(tag => Tag.Create(Id, tag))
+            .Select(tag => new Tag(Id, tag))
             .ToList();
 
         _tags.AddRange(newTags);
